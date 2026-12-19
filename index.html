@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BROS AI</title>
+<style>
+:root{
+  --bg:#101114;--side:#17191e;--panel:#1c1f25;--card:#22252c;
+  --text:#f5f5f6;--muted:#999da8;--accent:#f4c542;
+  --border:#30333b;--input:#17191e;--shadow:0 12px 35px #0003;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;transition:.2s}
+body[data-theme="yellow"]{--bg:#11110d;--side:#19180f;--panel:#222116;--card:#2a2819;--accent:#f2ca42;--border:#403a20;--input:#19180f}
+body[data-theme="pink"]{--bg:#140f14;--side:#20151e;--panel:#291b27;--card:#332231;--accent:#f17ab8;--border:#493047;--input:#20151e}
+body[data-theme="blue"]{--bg:#0d121a;--side:#131d2b;--panel:#192638;--card:#202f43;--accent:#65aaff;--border:#2c405b;--input:#131d2b}
+body[data-theme="white"]{--bg:#f4f5f7;--side:#fff;--panel:#fff;--card:#f1f2f5;--text:#20232a;--muted:#737985;--accent:#333b4b;--border:#e0e2e7;--input:#f7f8fa;--shadow:0 8px 25px #0000000c}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--side);border-right:1px solid var(--border);padding:23px 15px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{font-size:23px;font-weight:850;letter-spacing:-1px;padding:8px 12px 30px}
+.brand span{color:var(--accent)}
+.nav-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.5px;padding:13px 12px 9px}
+.nav-btn{width:100%;border:0;background:transparent;color:var(--muted);padding:12px;border-radius:10px;text-align:left;display:flex;gap:12px;align-items:center;margin:2px 0;font-size:14px}
+.nav-btn:hover,.nav-btn.active{background:var(--card);color:var(--text)}
+.nav-btn.active{box-shadow:inset 3px 0 var(--accent)}
+.nav-icon{width:20px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:15px}
+.main{flex:1;min-width:0;padding:30px 4%;max-width:1600px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px;gap:12px}
+.page-title{font-size:14px;color:var(--muted)}
+.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#d6a53b}
+.dot.online{background:#35c58a}
+.dot.offline{background:#e36c6c}
+.mobile-menu{display:none;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:9px 12px;border-radius:9px}
+.page{display:none}.page.active{display:block}
+.hero{padding:42px 0 35px;max-width:800px}
+.eyebrow{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(38px,6vw,65px);letter-spacing:-3px;margin:14px 0}
+.hero p{color:var(--muted);font-size:16px;line-height:1.7}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:22px;box-shadow:var(--shadow)}
+.chat-compose{display:flex;gap:10px;align-items:end}
+textarea,input{background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:13px;width:100%;outline:none}
+textarea:focus,input:focus{border-color:var(--accent)}
+.chat-compose textarea{resize:vertical;min-height:55px;max-height:160px}
+.primary{background:var(--accent);color:#171717;border:0;border-radius:10px;padding:13px 20px;font-weight:800}
+.primary:disabled{opacity:.5;cursor:wait}
+.secondary{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px 15px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:35px 0 15px}
+.section-head h2{font-size:17px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.action-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:.18s}
+.action-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.action-number{font-size:12px;color:var(--accent);font-weight:800}
+.action-card h3{font-size:16px;margin:20px 0 8px}
+.action-card p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+.chat-window{display:flex;flex-direction:column;gap:14px;min-height:250px;max-height:55vh;overflow:auto;padding:5px 2px 20px}
+.message{padding:14px 16px;border-radius:13px;max-width:85%;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user{background:var(--accent);color:#171717;align-self:flex-end}
+.message.bot{background:var(--card);border:1px solid var(--border);align-self:flex-start}
+.muted{color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:15px}
+.field label{font-size:13px;color:var(--muted)}
+select{background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px}
+.theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.theme-choice{border:2px solid var(--border);border-radius:12px;padding:15px;background:var(--card);color:var(--text);text-align:left}
+.theme-choice.selected{border-color:var(--accent)}
+.swatch{height:28px;border-radius:7px;margin-bottom:10px}
+.project-list{display:grid;gap:10px}
+.project{background:var(--card);border:1px solid var(--border);padding:15px;border-radius:12px;display:flex;justify-content:space-between;gap:10px}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:13px}
+.notice{color:var(--muted);font-size:12px;line-height:1.6;margin-top:12px}
+@media(max-width:760px){
+ .sidebar{display:none;position:fixed;z-index:5;inset:0 auto 0 0;width:260px;box-shadow:var(--shadow)}
+ .sidebar.open{display:flex}
+ .mobile-menu{display:block}
+ .main{padding:18px 16px}
+ .topbar{margin-bottom:20px}
+ .form-grid{grid-template-columns:1fr}
+ .theme-grid{grid-template-columns:repeat(2,1fr)}
+ .chat-compose{flex-direction:column;align-items:stretch}
+ .chat-compose button{width:100%}
+}
+</style>
+</head>
+<body data-theme="yellow">
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">BROS<span>AI</span></div>
+ <div class="nav-label">WORKSPACE</div>
+ <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
+ <button class="nav-btn" data-page="game"><span class="nav-icon">◇</span>Game Creator</button>
+ <button class="nav-btn" data-page="video"><span class="nav-icon">▣</span>Video Editor</button>
+ <button class="nav-btn" data-page="photo"><span class="nav-icon">▧</span>Photo Editor</button>
+ <button class="nav-btn" data-page="chat"><span class="nav-icon">◌</span>Chat</button>
+ <div class="nav-label">LIBRARY</div>
+ <button class="nav-btn" data-page="projects"><span class="nav-icon">▤</span>My Projects</button>
+ <button class="nav-btn" data-page="lab"><span class="nav-icon">⌘</span>Model Lab</button>
+ <div class="sidebar-bottom">
+  <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+  <button class="nav-btn" data-page="about"><span class="nav-icon">ⓘ</span>About</button>
+ </div>
+</aside>
+
+<main class="main">
+ <div class="topbar">
+  <div style="display:flex;gap:10px;align-items:center">
+   <button class="mobile-menu" id="menuButton">☰</button>
+   <span class="page-title" id="pageTitle">Home / Overview</span>
+  </div>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Checking backend...</span></div>
+ </div>
+
+ <section class="page active" id="home">
+  <div class="hero">
+   <div class="eyebrow">YOUR CREATIVE AI WORKSPACE</div>
+   <h1>Create. Edit.<br>Chat. Explore.</h1>
+   <p>Welcome to BROS AI. Your workspace for ideas, creativity and AI-powered projects.</p>
+  </div>
+  <div class="panel">
+   <div class="chat-compose">
+    <textarea id="homeInput" placeholder="Ask BROS AI anything..." rows="1"></textarea>
+    <button class="primary" id="homeSend">Send message →</button>
+   </div>
+  </div>
+  <div class="section-head"><h2>Explore BROS AI</h2></div>
+  <div class="grid">
+   <div class="action-card" data-go="game"><span class="action-number">01</span><h3>Game Creator</h3><p>Turn your game ideas into project concepts.</p></div>
+   <div class="action-card" data-go="video"><span class="action-number">02</span><h3>Video Editor</h3><p>Plan video concepts and editing projects.</p></div>
+   <div class="action-card" data-go="photo"><span class="action-number">03</span><h3>Photo Editor</h3><p>Describe the image edits you want to make.</p></div>
+   <div class="action-card" data-go="chat"><span class="action-number">04</span><h3>AI Chat</h3><p>Start a conversation with BROS AI.</p></div>
+  </div>
+ </section>
+
+ <section class="page" id="chat">
+  <div class="hero"><div class="eyebrow">BROS AI ASSISTANT</div><h1>AI Chat</h1><p>Ask a question or start a conversation.</p></div>
+  <div class="panel">
+   <div class="chat-window" id="chatWindow">
+    <div class="message bot">Hello! I'm BROS AI. What would you like to talk about?</div>
+   </div>
+   <div class="chat-compose">
+    <textarea id="chatInput" placeholder="Write your message..." rows="1"></textarea>
+    <button class="primary" id="chatSend">Send →</button>
+   </div>
+   <div class="notice">BROS AI responses are generated by the connected backend.</div>
+  </div>
+ </section>
+
+ <section class="page" id="game">
+  <div class="hero"><div class="eyebrow">CREATION STUDIO</div><h1>Game Creator</h1><p>Describe the game you want to build and save your idea as a project.</p></div>
+  <div class="panel">
+   <div class="field"><label>Game name</label><input id="gameName" placeholder="My new game"></div>
+   <div class="field"><label>Describe your game</label><textarea id="gameDesc" rows="5" placeholder="Describe the gameplay, world and features..."></textarea></div>
+   <button class="primary" onclick="saveProject('Game')">Save game project</button>
+  </div>
+ </section>
+
+ <section class="page" id="video">
+  <div class="hero"><div class="eyebrow">CREATION STUDIO</div><h1>Video Editor</h1><p>Plan your next video project.</p></div>
+  <div class="panel">
+   <div class="field"><label>Video title</label><input id="videoName" placeholder="My video project"></div>
+   <div class="field"><label>Video concept</label><textarea id="videoDesc" rows="5" placeholder="Describe your video idea, style and scenes..."></textarea></div>
+   <button class="primary" onclick="saveProject('Video')">Save video project</button>
+  </div>
+ </section>
+
+ <section class="page" id="photo">
+  <div class="hero"><div class="eyebrow">CREATION STUDIO</div><h1>Photo Editor</h1><p>Write down the image you want to create or edit.</p></div>
+  <div class="panel">
+   <div class="field"><label>Project name</label><input id="photoName" placeholder="My photo project"></div>
+   <div class="field"><label>Image description</label><textarea id="photoDesc" rows="5" placeholder="Describe the image and the changes you want..."></textarea></div>
+   <button class="primary" onclick="saveProject('Photo')">Save photo project</button>
+  </div>
+ </section>
+
+ <section class="page" id="projects">
+  <div class="hero"><div class="eyebrow">YOUR WORKSPACE</div><h1>My Projects</h1><p>Your saved project ideas on this device.</p></div>
+  <div class="project-list" id="projectList"></div>
+ </section>
+
+ <section class="page" id="lab">
+  <div class="hero"><div class="eyebrow">SYSTEM STATUS</div><h1>Model Lab</h1><p>Information about your connected BROS AI backend.</p></div>
+  <div class="panel">
+   <h3>Backend connection</h3>
+   <p class="muted" id="labStatus">Checking connection...</p>
+   <button class="secondary" id="testConnection">Test connection</button>
+   <p class="notice">The website connects to the BROS AI server configured by its owner. No API URL is required from visitors.</p>
+  </div>
+ </section>
+
+ <section class="page" id="settings">
+  <div class="hero"><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p>Customize the appearance of your BROS AI workspace.</p></div>
+  <div class="panel">
+   <h3>Choose your theme</h3>
+   <p class="muted">Your selection is saved on this device.</p>
+   <div class="theme-grid">
+    <button class="theme-choice" data-theme-choice="yellow"><div class="swatch" style="background:#f2ca42"></div>Yellow</button>
+    <button class="theme-choice" data-theme-choice="pink"><div class="swatch" style="background:#f17ab8"></div>Pink</button>
+    <button class="theme-choice" data-theme-choice="blue"><div class="swatch" style="background:#65aaff"></div>Blue</button>
+    <button class="theme-choice" data-theme-choice="white"><div class="swatch" style="background:#fff;border:1px solid #ddd"></div>White</button>
+   </div>
+  </div>
+  <div class="panel" style="margin-top:15px">
+   <h3>Connection</h3>
+   <p class="muted">BROS AI backend</p>
+   <p id="settingsConnection">Checking connection...</p>
+  </div>
+ </section>
+
+ <section class="page" id="about">
+  <div class="hero"><div class="eyebrow">ABOUT THE PLATFORM</div><h1>About BROS AI</h1><p>Create. Edit. Chat. Explore.</p></div>
+  <div class="panel">
+   <h3>BROS AI</h3>
+   <p class="muted">BROS AI is a creative AI workspace with tools for chatting, game ideas, video projects and photo projects.</p>
+   <p class="muted">Version 1.0</p>
+  </div>
+ </section>
+</main>
+</div>
+
+<script>
+const API_BASE_URL = "https://bros-ai-cf6e.onrender.com";
+
+const pageNames={
+ home:"Home / Overview",game:"Game Creator",video:"Video Editor",
+ photo:"Photo Editor",chat:"AI Chat",projects:"My Projects",
+ lab:"Model Lab",settings:"Settings",about:"About"
+};
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ const page=document.getElementById(name);
+ if(page) page.classList.add("active");
+ document.getElementById("pageTitle").textContent=pageNames[name]||"BROS AI";
+ document.getElementById("sidebar").classList.remove("open");
+ if(name==="projects") renderProjects();
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+document.getElementById("menuButton").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
+
+function setTheme(theme){
+ if(!["yellow","pink","blue","white"].includes(theme)) theme="yellow";
+ document.body.dataset.theme=theme;
+ localStorage.setItem("bros-theme",theme);
+ document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("selected",b.dataset.themeChoice===theme));
+}
+document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeChoice)));
+setTheme(localStorage.getItem("bros-theme")||"yellow");
+
+function setStatus(state,message){
+ const dot=document.getElementById("statusDot");
+ dot.className="dot "+state;
+ document.getElementById("statusText").textContent=message;
+ document.getElementById("labStatus").textContent=message;
+ document.getElementById("settingsConnection").textContent=message;
+}
+
+async function testConnection(){
+ setStatus("","Checking backend...");
+ try{
+  const response=await fetch(API_BASE_URL+"/health",{method:"GET"});
+  if(!response.ok) throw new Error("HTTP "+response.status);
+  setStatus("online","Backend connected");
+  return true;
+ }catch(error){
+  setStatus("offline","Backend unavailable");
+  return false;
+ }
+}
+document.getElementById("testConnection").addEventListener("click",testConnection);
+testConnection();
+
+function addMessage(text,type){
+ const windowEl=document.getElementById("chatWindow");
+ const msg=document.createElement("div");
+ msg.className="message "+type;
+ msg.textContent=text;
+ windowEl.appendChild(msg);
+ windowEl.scrollTop=windowEl.scrollHeight;
+}
+
+async function sendChat(inputId){
+ const input=document.getElementById(inputId);
+ const message=input.value.trim();
+ if(!message) return;
+ input.value="";
+ showPage("chat");
+ addMessage(message,"user");
+ const sendButton=document.getElementById("chatSend");
+ sendButton.disabled=true;
+ sendButton.textContent="Sending...";
+ const waiting=document.createElement("div");
+ waiting.className="message bot";
+ waiting.textContent="BROS AI is thinking...";
+ document.getElementById("chatWindow").appendChild(waiting);
+ try{
+  const response=await fetch(API_BASE_URL+"/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:message})
+  });
+  if(!response.ok) throw new Error("Server returned HTTP "+response.status);
+  const data=await response.json();
+  waiting.remove();
+  const answer=data.response||data.answer||data.reply||data.message;
+  addMessage(typeof answer==="string"?answer:JSON.stringify(data),"bot");
+ }catch(error){
+  waiting.remove();
+  addMessage("I couldn't connect to the BROS AI backend. Please try again later. ("+error.message+")","bot");
+ }finally{
+  sendButton.disabled=false;
+  sendButton.textContent="Send →";
+ }
+}
+document.getElementById("chatSend").addEventListener("click",()=>sendChat("chatInput"));
+document.getElementById("homeSend").addEventListener("click",()=>sendChat("homeInput"));
+document.getElementById("chatInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat("chatInput")}
+});
+document.getElementById("homeInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat("homeInput")}
+});
+
+function getProjects(){
+ try{return JSON.parse(localStorage.getItem("bros-projects")||"[]")}catch(e){return []}
+}
+function saveProject(type){
+ const name=document.getElementById(type.toLowerCase()+"Name").value.trim();
+ const description=document.getElementById(type.toLowerCase()+"Desc").value.trim();
+ if(!name||!description){alert("Please enter a project name and description.");return}
+ const projects=getProjects();
+ projects.unshift({id:Date.now(),type,name,description});
+ localStorage.setItem("bros-projects",JSON.stringify(projects));
+ document.getElementById(type.toLowerCase()+"Name").value="";
+ document.getElementById(type.toLowerCase()+"Desc").value="";
+ alert("Project saved!");
+}
+function renderProjects(){
+ const list=document.getElementById("projectList");
+ const projects=getProjects();
+ list.innerHTML="";
+ if(!projects.length){
+  list.innerHTML='<div class="empty">No projects yet. Create your first project.</div>';
+  return;
+ }
+ projects.forEach(project=>{
+  const item=document.createElement("div");
+  item.className="project";
+  const info=document.createElement("div");
+  const title=document.createElement("strong");
+  title.textContent=project.name;
+  const desc=document.createElement("p");
+  desc.className="muted";
+  desc.textContent=project.type+" · "+project.description;
+  info.append(title,desc);
+  const remove=document.createElement("button");
+  remove.className="secondary";
+  remove.textContent="Delete";
+  remove.addEventListener("click",()=>{
+   const updated=getProjects().filter(p=>p.id!==project.id);
+   localStorage.setItem("bros-projects",JSON.stringify(updated));
+   renderProjects();
+  });
+  item.append(info,remove);
+  list.appendChild(item);
+ });
+}
+</script>
+</body>
+</html>
