@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="yellow">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BROS AI</title>
+<style>
+:root {
+  --bg:#17150d;--side:#1d1a10;--panel:#242012;
+  --panel2:#302a19;--text:#fff9e9;--muted:#bcb294;
+  --accent:#ffd447;--line:rgba(255,255,255,.10);
+  --field:#1b180e;--accentText:#211900;
+}
+html[data-theme="pink"] {
+  --bg:#190f18;--side:#211321;--panel:#2b192b;
+  --panel2:#39253a;--text:#fff4fb;--muted:#d0abc4;
+  --accent:#ff91d1;--line:rgba(255,145,209,.17);
+  --field:#211421;--accentText:#2b1022;
+}
+html[data-theme="blue"] {
+  --bg:#0d1422;--side:#111c30;--panel:#16243b;
+  --panel2:#213451;--text:#f2f7ff;--muted:#a9bddb;
+  --accent:#80b2ff;--line:rgba(128,178,255,.18);
+  --field:#101d31;--accentText:#0b1a31;
+}
+html[data-theme="white"] {
+  --bg:#edf1f7;--side:#f8faff;--panel:#fff;
+  --panel2:#e8eef7;--text:#172238;--muted:#63718a;
+  --accent:#344b6b;--line:rgba(47,69,105,.15);
+  --field:#f8faff;--accentText:#fff;
+}
+*{box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Arial,sans-serif;transition:.2s;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+.sidebar {
+  background:var(--side);border-right:1px solid var(--line);
+  padding:23px 15px;display:flex;flex-direction:column;
+  min-height:100vh;position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 32px}
+.brand-icon {
+  width:39px;height:39px;border-radius:12px;
+  background:var(--accent);color:var(--accentText);
+  display:grid;place-items:center;font-size:23px;font-weight:900;
+}
+.brand-name{font-weight:900;letter-spacing:2px;font-size:15px}
+.brand-sub{font-size:9px;color:var(--muted);letter-spacing:2px}
+.nav-label{font-size:9px;color:var(--muted);letter-spacing:2px;
+  text-transform:uppercase;padding:12px}
+.nav{display:grid;gap:5px}
+.nav button {
+  background:transparent;color:var(--muted);border:1px solid transparent;
+  border-radius:10px;padding:12px;text-align:left;font-size:12px;
+}
+.nav button:hover{background:var(--panel2);color:var(--text)}
+.nav button.active {
+  background:var(--panel2);border-color:var(--line);
+  color:var(--text);box-shadow:inset 3px 0 var(--accent);
+}
+.sidebar-bottom{margin-top:auto}
+.profile{border-top:1px solid var(--line);padding:16px 8px 0;
+  font-size:11px;font-weight:700}
+.profile small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+main{min-width:0}
+.topbar {
+  height:64px;background:var(--side);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 35px;font-size:11px;color:var(--muted);
+}
+.topbar strong{color:var(--text)}
+.top-label{border:1px solid var(--line);padding:7px 10px;border-radius:8px}
+.wrap{max-width:1450px;margin:auto;padding:35px}
+.page{display:none}
+.page.active{display:block}
+.hero {
+  min-height:380px;border:1px solid var(--line);border-radius:22px;
+  background:radial-gradient(ellipse at top,var(--panel2),var(--panel));
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:35px;
+}
+.hero-content{width:100%;max-width:700px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--accent);font-weight:800}
+.logo{font-size:70px;font-weight:950;letter-spacing:-5px;margin:17px 0}
+.logo span{color:var(--accent)}
+.tagline{font-size:19px;color:var(--muted);margin-bottom:30px}
+.prompt {
+  display:flex;gap:10px;background:var(--field);
+  border:1px solid var(--line);border-radius:50px;
+  padding:8px 9px 8px 19px;
+}
+.prompt input{flex:1;min-width:0;background:none;border:0;
+  outline:0;color:var(--text);font-size:12px}
+.primary {
+  background:var(--accent);color:var(--accentText);
+  border:0;border-radius:30px;padding:12px 19px;
+  font-size:11px;font-weight:800;
+}
+.primary:hover{filter:brightness(1.08)}
+.section-heading{margin:30px 0 14px}
+.section-heading h2{font-size:16px;margin:0}
+.section-heading p{font-size:11px;color:var(--muted)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.quick-card {
+  background:var(--panel);border:1px solid var(--line);
+  color:var(--text);border-radius:14px;padding:19px;
+  text-align:left;min-height:130px;transition:.2s;
+}
+.quick-card:hover{background:var(--panel2);border-color:var(--accent);transform:translateY(-2px)}
+.card-icon{font-size:20px;color:var(--accent);margin-bottom:13px}
+.quick-card strong{display:block;font-size:12px}
+.quick-card small{display:block;color:var(--muted);font-size:10px;margin-top:7px;line-height:1.6}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}
+.panel{background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:20px}
+.panel h2{font-size:14px;margin:0 0 9px}
+.panel p{font-size:11px;color:var(--muted);line-height:1.7}
+.page-title{margin:5px 0 24px}
+.page-title h1{font-size:35px;letter-spacing:-2px;margin:9px 0 4px}
+.page-title p{font-size:12px;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:1fr 270px;gap:14px}
+.field-label{display:block;font-size:10px;color:var(--muted);margin:15px 0 7px}
+.field {
+  width:100%;padding:12px;border-radius:9px;
+  background:var(--field);border:1px solid var(--line);
+  color:var(--text);outline:none;font-size:11px;
+}
+.field:focus{border-color:var(--accent)}
+textarea.field{min-height:130px;resize:vertical}
+.notice{padding:13px;background:var(--panel2);border-radius:10px;
+  color:var(--muted);font-size:10px;line-height:1.7;margin-top:13px}
+.chat{height:60vh;min-height:380px;display:flex;flex-direction:column}
+.messages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.message{padding:11px 14px;border-radius:12px;font-size:11px;
+  line-height:1.6;max-width:80%;white-space:pre-wrap}
+.message.user{align-self:flex-end;background:var(--accent);color:var(--accentText)}
+.message.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.compose{display:flex;gap:8px;margin-top:12px}
+.compose input{flex:1;min-width:0}
+.theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.theme-option{background:var(--panel2);color:var(--text);
+  border:1px solid var(--line);padding:11px;border-radius:11px;text-align:left}
+.theme-option.selected{border:2px solid var(--accent);padding:10px}
+.swatch{height:45px;border-radius:7px;margin-bottom:9px}
+.theme-option strong{font-size:11px}
+.theme-option small{display:block;font-size:9px;color:var(--muted);margin-top:4px}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.project{background:var(--panel);border:1px solid var(--line);
+  padding:16px;border-radius:12px}
+.project h3{font-size:13px}
+.project p{font-size:10px;color:var(--muted);white-space:pre-wrap}
+.project small{color:var(--accent);font-size:9px}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.footer{text-align:center;color:var(--muted);font-size:9px;margin-top:30px}
+@media(max-width:950px){.quick-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+ .app{grid-template-columns:1fr}
+ .sidebar{height:auto;min-height:0;position:sticky;top:0;padding:9px;z-index:5}
+ .brand{padding:2px 5px 9px}
+ .brand-icon{width:30px;height:30px}
+ .nav-label,.sidebar-bottom{display:none}
+ .nav{display:flex;overflow-x:auto}
+ .nav button{white-space:nowrap;padding:9px;font-size:10px}
+ .topbar{height:48px;padding:0 14px}
+ .wrap{padding:17px 13px}
+ .hero{min-height:320px;padding:20px}
+ .logo{font-size:51px}
+ .tagline{font-size:15px}
+ .quick-grid{gap:8px}
+ .quick-card{padding:13px}
+ .panels,.workspace{grid-template-columns:1fr}
+ .theme-grid{grid-template-columns:repeat(2,1fr)}
+ .projects{grid-template-columns:repeat(2,1fr)}
+ .page-title h1{font-size:29px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">B</div>
+    <div><div class="brand-name">BROS AI</div>
+    <div class="brand-sub">CREATIVE INTELLIGENCE</div></div>
+  </div>
+
+  <div class="nav-label">Main workspace</div>
+  <nav class="nav">
+    <button class="active" data-page="home">Home</button>
+    <button data-page="game">Game Creator</button>
+    <button data-page="video">Video Editor</button>
+    <button data-page="photo">Photo Editor</button>
+    <button data-page="chat">Chat</button>
+  </nav>
+
+  <div class="nav-label">Your workspace</div>
+  <nav class="nav">
+    <button data-page="projects">My Projects</button>
+    <button data-page="lab">Model Lab</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="nav-label">Preferences</div>
+    <nav class="nav">
+      <button data-page="settings">Settings</button>
+      <button data-page="about">About</button>
+    </nav>
+    <div class="profile">BROS AI Workspace
+      <small>Personal environment</small>
+    </div>
+  </div>
+</aside>
+
+<main>
+<header class="topbar">
+  <div>Workspace / <strong id="breadcrumb">Home</strong></div>
+  <div class="top-label">BROS AI WORKSPACE</div>
+</header>
+
+<div class="wrap">
+
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">YOUR CREATIVE INTELLIGENCE PLATFORM</div>
+      <div class="logo">BROS<span>AI</span></div>
+      <div class="tagline">Create. Edit. Chat. Explore.</div>
+      <div class="prompt">
+        <input id="homePrompt" placeholder="Type your message or describe an idea...">
+        <button class="primary" id="homeSend">Get started</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-heading">
+    <h2>Quick Actions</h2>
+    <p>Choose what you want to work on.</p>
+  </div>
+
+  <div class="quick-grid">
+    <button class="quick-card" data-open="game">
+      <div class="card-icon">01</div>
+      <strong>Game Creator</strong>
+      <small>Build a concept for your next game.</small>
+    </button>
+    <button class="quick-card" data-open="video">
+      <div class="card-icon">02</div>
+      <strong>Video Editor</strong>
+      <small>Organise your video projects.</small>
+    </button>
+    <button class="quick-card" data-open="photo">
+      <div class="card-icon">03</div>
+      <strong>Photo Editor</strong>
+      <small>Prepare a visual editing brief.</small>
+    </button>
+    <button class="quick-card" data-open="chat">
+      <div class="card-icon">04</div>
+      <strong>Start a Chat</strong>
+      <small>Open your BROS AI assistant.</small>
+    </button>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h2>Recent Projects</h2>
+      <p id="recentText">Your saved projects will appear here.</p>
+    </div>
+    <div class="panel">
+      <h2>Your Workspace</h2>
+      <p>Your creative projects, model connection and settings in one place.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-chat">
+  <div class="page-title"><div class="eyebrow">BROS AI ASSISTANT</div>
+    <h1>Chat</h1><p>Connect your own BROS AI backend.</p>
+  </div>
+  <div class="panel chat">
+    <div class="messages" id="messages">
+      <div class="message ai">Welcome to BROS AI. Configure your backend in Settings to connect your model.</div>
+    </div>
+    <form class="compose" id="chatForm">
+      <input class="field" id="chatInput" placeholder="Type a message..." autocomplete="off">
+      <button class="primary">Send</button>
+    </form>
+  </div>
+  <div class="notice">Live AI responses require a deployed backend with a compatible /chat endpoint.</div>
+</section>
+
+<section class="page" id="page-game">
+  <div class="page-title"><div class="eyebrow">CREATION STUDIO</div>
+    <h1>Game Creator</h1><p>Plan your next game project.</p>
+  </div>
+  <div class="workspace">
+    <div class="panel">
+      <h2>New Game Project</h2>
+      <label class="field-label">Project name</label>
+      <input class="field" id="gameName" placeholder="Enter project name">
+      <label class="field-label">Game description</label>
+      <textarea class="field" id="gameIdea" placeholder="Describe gameplay, world and features..."></textarea>
+      <button class="primary" style="margin-top:13px" id="saveGame">Save project</button>
+    </div>
+    <div class="panel"><h2>Design Essentials</h2>
+      <p>Define gameplay, objectives, world, progression and target platform.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-video">
+  <div class="page-title"><div class="eyebrow">MEDIA WORKSPACE</div>
+    <h1>Video Editor</h1><p>Organise your video production ideas.</p>
+  </div>
+  <div class="workspace">
+    <div class="panel">
+      <h2>New Video Project</h2>
+      <label class="field-label">Project name</label>
+      <input class="field" id="videoName" placeholder="Enter project name">
+      <label class="field-label">Edit brief</label>
+      <textarea class="field" id="videoIdea" placeholder="Describe footage, pacing, transitions and format..."></textarea>
+      <button class="primary" style="margin-top:13px" id="saveVideo">Save project</button>
+    </div>
+    <div class="panel"><h2>Production Notes</h2>
+      <p>Plan your sequence, transitions, titles, audio and export format.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-photo">
+  <div class="page-title"><div class="eyebrow">VISUAL WORKSPACE</div>
+    <h1>Photo Editor</h1><p>Prepare your next image project.</p>
+  </div>
+  <div class="workspace">
+    <div class="panel">
+      <h2>New Image Project</h2>
+      <label class="field-label">Project name</label>
+      <input class="field" id="photoName" placeholder="Enter project name">
+      <label class="field-label">Visual direction</label>
+      <textarea class="field" id="photoIdea" placeholder="Describe subject, style, colours and composition..."></textarea>
+      <button class="primary" style="margin-top:13px" id="savePhoto">Save project</button>
+    </div>
+    <div class="panel"><h2>Creative Direction</h2>
+      <p>Define subject, setting, composition, lighting and output dimensions.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-projects">
+  <div class="page-title"><div class="eyebrow">YOUR LIBRARY</div>
+    <h1>My Projects</h1><p>Your saved creative work.</p>
+  </div>
+  <div class="projects" id="projectList"></div>
+</section>
+
+<section class="page" id="page-lab">
+  <div class="page-title"><div class="eyebrow">DEVELOPMENT ENVIRONMENT</div>
+    <h1>Model Lab</h1><p>Manage your BROS AI backend.</p>
+  </div>
+  <div class="panel">
+    <h2>Model Connection</h2>
+    <p id="labApi">No backend configured.</p>
+    <div class="notice">GitHub Pages hosts the website. Your Python model must run on a backend server.</div>
+  </div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="page-title"><div class="eyebrow">PERSONALISE</div>
+    <h1>Settings</h1><p>Choose a colour theme for the entire interface.</p>
+  </div>
+  <div class="panel">
+    <h2>Interface Theme</h2>
+    <p>Changes the background, sidebar, cards, panels, fields and buttons.</p>
+    <div class="theme-grid">
+      <button class="theme-option" data-theme-choice="yellow">
+        <div class="swatch" style="background:linear-gradient(120deg,#17150d 50%,#ffd447 50%)"></div>
+        <strong>Yellow</strong><small>Warm gold interface</small>
+      </button>
+      <button class="theme-option" data-theme-choice="pink">
+        <div class="swatch" style="background:linear-gradient(120deg,#190f18 50%,#ff91d1 50%)"></div>
+        <strong>Pink</strong><small>Rose interface</small>
+      </button>
+      <button class="theme-option" data-theme-choice="blue">
+        <div class="swatch" style="background:linear-gradient(120deg,#0d1422 50%,#80b2ff 50%)"></div>
+        <strong>Blue</strong><small>Blue interface</small>
+      </button>
+      <button class="theme-option" data-theme-choice="white">
+        <div class="swatch" style="background:linear-gradient(120deg,#edf1f7 50%,#344b6b 50%)"></div>
+        <strong>White</strong><small>Light interface</small>
+      </button>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <h2>Backend Connection</h2>
+    <p>Enter your deployed FastAPI base URL without /chat at the end.</p>
+    <label class="field-label">API Base URL</label>
+    <input class="field" id="apiUrl" placeholder="https://your-backend-url">
+    <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
+      <button class="primary" id="saveApi">Save connection</button>
+      <button class="primary" id="testApi" style="background:var(--panel2);color:var(--text)">Test connection</button>
+    </div>
+    <p id="apiFeedback"></p>
+  </div>
+  <div class="notice">Never put private API keys or passwords in this public HTML file.</div>
+</section>
+
+<section class="page" id="page-about">
+  <div class="page-title"><div class="eyebrow">ABOUT THE PLATFORM</div>
+    <h1>BROS AI</h1><p>Create. Edit. Chat. Explore.</p>
+  </div>
+  <div class="panel">
+    <h2>Your Creative Workspace</h2>
+    <p>BROS AI is the front-end interface for your independent AI project. It combines creative project planning, chat access, model connection settings and a personal project library.</p>
+    <div class="notice">Live AI, image generation, video rendering and advanced game generation require working backend services.</div>
+  </div>
+</section>
+
+<div class="footer">BROS AI · CREATIVE INTELLIGENCE WORKSPACE</div>
+</div>
+</main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+const pageNames = {
+ home:"Home",game:"Game Creator",video:"Video Editor",
+ photo:"Photo Editor",chat:"Chat",projects:"My Projects",
+ lab:"Model Lab",settings:"Settings",about:"About"
+};
+
+function showPage(name) {
+ if(!pageNames[name]) name="home";
+ $$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+ $$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ $("#breadcrumb").textContent=pageNames[name];
+ if(name==="projects") renderProjects();
+ if(name==="settings") $("#apiUrl").value=getApi();
+ if(name==="lab") $("#labApi").textContent=getApi()||"No backend configured.";
+ window.scrollTo(0,0);
+}
+
+$$("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$$("[data-open]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.open)));
+
+function setTheme(theme) {
+ if(!["yellow","pink","blue","white"].includes(theme)) theme="yellow";
+ document.documentElement.dataset.theme=theme;
+ localStorage.setItem("bros_theme",theme);
+ $$("[data-theme-choice]").forEach(b=>
+   b.classList.toggle("selected",b.dataset.themeChoice===theme)
+ );
+}
+setTheme(localStorage.getItem("bros_theme")||"yellow");
+$$("[data-theme-choice]").forEach(b=>
+ b.addEventListener("click",()=>setTheme(b.dataset.themeChoice))
+);
+
+let projects=[];
+try {
+ projects=JSON.parse(localStorage.getItem("bros_projects")||"[]");
+ if(!Array.isArray(projects)) projects=[];
+} catch(e) { projects=[]; }
+
+function saveProject(type,name,description) {
+ name=name.trim();description=description.trim();
+ if(!name||!description) {
+   alert("Enter a project name and description.");
+   return;
+ }
+ projects.unshift({
+   type,name,description,
+   date:new Date().toLocaleDateString()
+ });
+ localStorage.setItem("bros_projects",JSON.stringify(projects));
+ renderProjects();
+ $("#recentText").textContent="Latest saved project: "+name;
+ alert("Project saved.");
+}
+
+$("#saveGame").onclick=()=>saveProject("Game",$("#gameName").value,$("#gameIdea").value);
+$("#saveVideo").onclick=()=>saveProject("Video",$("#videoName").value,$("#videoIdea").value);
+$("#savePhoto").onclick=()=>saveProject("Photo",$("#photoName").value,$("#photoIdea").value);
+
+function renderProjects() {
+ const root=$("#projectList");
+ root.innerHTML="";
+ if(!projects.length) {
+   root.innerHTML='<div class="empty">No saved projects yet.</div>';
+   return;
+ }
+ projects.forEach(p=>{
+   const card=document.createElement("article");
+   card.className="project";
+   const type=document.createElement("small");
+   type.textContent=p.type+" PROJECT";
+   const title=document.createElement("h3");
+   title.textContent=p.name;
+   const desc=document.createElement("p");
+   desc.textContent=p.description;
+   card.append(type,title,desc);
+   root.append(card);
+ });
+}
+
+$("#homeSend").onclick=()=>{
+ const value=$("#homePrompt").value.trim();
+ showPage("chat");
+ if(value) {
+   $("#chatInput").value=value;
+   $("#chatInput").focus();
+ }
+};
+$("#homePrompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){e.preventDefault();$("#homeSend").click();}
+});
+
+function getApi() {
+ return (localStorage.getItem("bros_api_url")||"").trim().replace(/\/+$/,"");
+}
+
+$("#saveApi").onclick=()=>{
+ const value=$("#apiUrl").value.trim().replace(/\/+$/,"");
+ if(value&&!/^https?:\/\/.+/i.test(value)) {
+   $("#apiFeedback").textContent="Enter a valid URL beginning with https://";
+   return;
+ }
+ if(value) localStorage.setItem("bros_api_url",value);
+ else localStorage.removeItem("bros_api_url");
+ $("#apiFeedback").textContent=value?"Backend URL saved.":"Backend URL cleared.";
+};
+
+$("#testApi").onclick=async()=>{
+ if(!getApi()) {
+   $("#apiFeedback").textContent="Enter your backend URL first.";
+   return;
+ }
+ $("#apiFeedback").textContent="Testing connection...";
+ try {
+   const response=await fetch(getApi()+"/health");
+   if(!response.ok) throw Error("HTTP "+response.status);
+   $("#apiFeedback").textContent="Connection successful.";
+ } catch(error) {
+   $("#apiFeedback").textContent="Connection failed. Check your URL, server and CORS settings.";
+ }
+};
+
+function addMessage(text,type) {
+ const el=document.createElement("div");
+ el.className="message "+type;
+ el.textContent=text;
+ $("#messages").append(el);
+ $("#messages").scrollTop=$("#messages").scrollHeight;
+ return el;
+}
+
+$("#chatForm").onsubmit=async e=>{
+ e.preventDefault();
+ const input=$("#chatInput");
+ const text=input.value.trim();
+ if(!text)return;
+ input.value="";
+ addMessage(text,"user");
+
+ if(!getApi()) {
+   addMessage("Your BROS AI backend is not configured. Add its URL in Settings.","ai");
+   return;
+ }
+
+ const waiting=addMessage("Connecting to BROS AI...","ai");
+ try {
+   const response=await fetch(getApi()+"/chat",{
+     method:"POST",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({message:text})
+   });
+   if(!response.ok) throw Error("HTTP "+response.status);
+   const data=await response.json();
+   const answer=typeof data==="string"?data:
+     (data.response??data.answer??data.reply??data.message);
+   waiting.textContent=answer?String(answer):
+     "The backend responded, but its answer field was not recognised.";
+ } catch(error) {
+   waiting.textContent="Could not connect to your BROS AI backend. Check /chat, CORS and server status.";
+ }
+};
+</script>
+</body>
+</html>
